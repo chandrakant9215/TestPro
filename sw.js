@@ -1,4 +1,4 @@
-const CACHE_NAME = "testpro-pwa-v5";
+const CACHE_NAME = "testpro-pwa-v6";
 const APP_SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -86,8 +86,8 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Network-first for config.js so central settings reflect immediately when online
-  if (url.pathname.endsWith("/js/config.js")) {
+  // Network-first for app shell HTML/CSS/JS so UI updates apply immediately when online
+  if (url.origin === self.location.origin) {
     event.respondWith(
       fetch(request)
         .then((response) => {
@@ -98,13 +98,19 @@ self.addEventListener("fetch", (event) => {
           return response;
         })
         .catch(() =>
-          caches.match(request).then((cached) => cached || new Response("", { status: 503 }))
+          caches.match(request).then((cached) => {
+            if (cached) return cached;
+            if (request.mode === "navigate") {
+              return caches.match("./index.html");
+            }
+            return new Response("", { status: 503, statusText: "Offline" });
+          })
         )
     );
     return;
   }
 
-  // Stale-while-revalidate for app shell & Google Fonts
+  // Stale-while-revalidate for Google Fonts
   event.respondWith(
     caches.match(request).then((cached) => {
       const networkFetch = fetch(request)

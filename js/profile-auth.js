@@ -151,6 +151,9 @@ export async function initGoogleAuthWithProfile({
     modal.classList.add("hidden");
   };
 
+  // Guarantee modal starts hidden on initial load before sign-in
+  hideProfileModal();
+
   const updateNavbarAuthButtons = (user, hasLocalGuestProfile = false) => {
     if (loginBtn) loginBtn.hidden = Boolean(user);
     if (logoutBtn) logoutBtn.hidden = !(Boolean(user) || hasLocalGuestProfile);

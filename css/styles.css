@@ -1975,20 +1975,28 @@ body.exam-candidate-visible .exam-header {
 .profile-modal {
   position: fixed;
   inset: 0;
-  background: var(--backdrop);
+  z-index: 9999;
+  background: rgba(15, 23, 42, 0.65);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 20px;
-  z-index: 95;
   overflow-y: auto;
   animation: fadeIn 180ms ease;
+}
+
+#profileSetupModal.hidden,
+.profile-modal.hidden {
+  display: none !important;
 }
 
 .profile-modal-card {
   width: 100%;
   max-width: 480px;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);

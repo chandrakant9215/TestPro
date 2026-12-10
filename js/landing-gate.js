@@ -32,18 +32,18 @@ const SHOWCASE_FEATURES = {
     previewTitle: "Live Language Toggle",
     previewStats: ["EN • English", "HI • हिन्दी", "Zero Reset", "Dual Solutions"]
   },
-  offline: {
-    badge: "PWA & Persistence",
-    title: "Offline-Ready PWA with Session Persistence",
+  online: {
+    badge: "Online Live CBT",
+    title: "Live Online CBT with Cloud & Session Sync",
     description:
-      "Install TestPro on mobile or desktop for fast app-like access. Cached assets load reliably offline while your attempts and bookmarks persist locally and sync to the cloud.",
+      "Take verified SSC & Railway mock tests over a live connection with real-time test delivery, instant result syncing, and seamless progress persistence across devices.",
     highlights: [
-      "Installable Progressive Web App with Service Worker caching",
-      "Automatic localStorage backup with JSON export anytime",
-      "Seamless merge of guest attempts upon Google Sign-In"
+      "Live connectivity verification before starting or submitting any test",
+      "Real-time score, rank, and bookmark sync to your account",
+      "Automatic local backup with one-click JSON export anytime"
     ],
-    previewTitle: "Offline & Cloud Ready",
-    previewStats: ["Installable App", "SW Cached", "Local Backup", "Cloud Sync"]
+    previewTitle: "Online Live CBT",
+    previewStats: ["Live Server Sync", "Verified Submit", "Local Backup", "Cloud Sync"]
   },
   timer: {
     badge: "Smart Timer Controls",
