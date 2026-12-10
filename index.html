@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0284C7" />
-  <meta name="description" content="Smart GK & Competitive Exam Mock Test Platform — Bilingual PWA with instant analytics and Google Cloud sync." />
+  <meta name="description"
+    content="Smart GK & Competitive Exam Mock Test Platform — Bilingual PWA with instant analytics and Google Cloud sync." />
   <title>TestPro</title>
 
   <link rel="manifest" href="./manifest.json" />
@@ -15,8 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap"
-    rel="stylesheet"
-  />
+    rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css" />
   <script>
     (function () {
@@ -25,10 +26,11 @@
         var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
         var theme = saved === "dark" || saved === "light" ? saved : (prefersDark ? "dark" : "light");
         document.documentElement.setAttribute("data-theme", theme);
-      } catch (e) {}
+      } catch (e) { }
     })();
   </script>
 </head>
+
 <body>
   <div id="appRoot" class="app-shell">
     <!-- Glassmorphic Top Navbar (hidden during active exam view) -->
@@ -48,19 +50,25 @@
             <span id="streakBadgeText" class="mono-num">0 Tests</span>
           </button>
 
-          <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-label="Switch color theme" title="Toggle Dark / Light Mode">
+          <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-label="Switch color theme"
+            title="Toggle Dark / Light Mode">
             <svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.8"/>
-              <path d="M12 2.5V5M12 19V21.5M4.9 4.9L6.7 6.7M17.3 17.3L19.1 19.1M2.5 12H5M19 12H21.5M4.9 19.1L6.7 17.3M17.3 6.7L19.1 4.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.8" />
+              <path
+                d="M12 2.5V5M12 19V21.5M4.9 4.9L6.7 6.7M17.3 17.3L19.1 19.1M2.5 12H5M19 12H21.5M4.9 19.1L6.7 17.3M17.3 6.7L19.1 4.9"
+                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
             </svg>
             <svg class="icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M20.3 14.6A8.5 8.5 0 0 1 9.4 3.7a8.5 8.5 0 1 0 10.9 10.9Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M20.3 14.6A8.5 8.5 0 0 1 9.4 3.7a8.5 8.5 0 1 0 10.9 10.9Z" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </button>
 
           <button type="button" id="installAppBtn" class="btn btn-soft btn-sm install-btn" hidden>
             <svg viewBox="0 0 20 20" fill="none" class="icon-16" aria-hidden="true">
-              <path d="M10 3.5V12.5M10 12.5L6.5 9M10 12.5L13.5 9M4 14.5V15.5C4 16.05 4.45 16.5 5 16.5H15C15.55 16.5 16 16.05 16 15.5V14.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              <path
+                d="M10 3.5V12.5M10 12.5L6.5 9M10 12.5L13.5 9M4 14.5V15.5C4 16.05 4.45 16.5 5 16.5H15C15.55 16.5 16 16.05 16 15.5V14.5"
+                stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
             <span>Install App</span>
           </button>
@@ -79,9 +87,11 @@
               <span class="pulse-dot"></span>
               <span id="heroTagline">Smart GK &amp; Competitive Exam Mock Test Platform</span>
             </div>
-            <h1 class="hero-title">Practice smarter with <span class="hero-title-accent">real-exam simulation &amp; bilingual insights.</span></h1>
+            <h1 class="hero-title">Practice smarter with <span class="hero-title-accent">real-exam simulation &amp;
+                bilingual insights.</span></h1>
             <p class="hero-desc">
-              Instant English / Hindi switching, negative-marking accuracy tracking, question palette navigation, and seamless local or Google Cloud sync.
+              Instant English / Hindi switching, negative-marking accuracy tracking, question palette navigation, and
+              seamless local or Google Cloud sync.
             </p>
           </div>
           <div id="heroStatsCard" class="hero-stats-card">
@@ -170,7 +180,8 @@
               <div class="legend-item"><span class="pal-swatch pal-answered">1</span><span>Answered</span></div>
               <div class="legend-item"><span class="pal-swatch pal-not-answered">2</span><span>Not Answered</span></div>
               <div class="legend-item"><span class="pal-swatch pal-marked">3</span><span>Marked for Review</span></div>
-              <div class="legend-item"><span class="pal-swatch pal-answered-marked">4</span><span>Answered &amp; Marked</span></div>
+              <div class="legend-item"><span class="pal-swatch pal-answered-marked">4</span><span>Answered &amp;
+                  Marked</span></div>
               <div class="legend-item"><span class="pal-swatch pal-not-visited">5</span><span>Not Visited</span></div>
             </div>
           </div>
@@ -209,13 +220,17 @@
         </div>
 
         <div class="exam-header-right">
-          <button type="button" id="examThemeToggleBtn" class="theme-toggle-btn theme-toggle-sm" aria-label="Switch color theme" title="Toggle Dark / Light Mode">
+          <button type="button" id="examThemeToggleBtn" class="theme-toggle-btn theme-toggle-sm"
+            aria-label="Switch color theme" title="Toggle Dark / Light Mode">
             <svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.8"/>
-              <path d="M12 2.5V5M12 19V21.5M4.9 4.9L6.7 6.7M17.3 17.3L19.1 19.1M2.5 12H5M19 12H21.5M4.9 19.1L6.7 17.3M17.3 6.7L19.1 4.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.8" />
+              <path
+                d="M12 2.5V5M12 19V21.5M4.9 4.9L6.7 6.7M17.3 17.3L19.1 19.1M2.5 12H5M19 12H21.5M4.9 19.1L6.7 17.3M17.3 6.7L19.1 4.9"
+                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
             </svg>
             <svg class="icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M20.3 14.6A8.5 8.5 0 0 1 9.4 3.7a8.5 8.5 0 1 0 10.9 10.9Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M20.3 14.6A8.5 8.5 0 0 1 9.4 3.7a8.5 8.5 0 1 0 10.9 10.9Z" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </button>
 
@@ -227,24 +242,25 @@
 
           <div id="examTimerBox" class="timer-pill mono-num" aria-live="polite">
             <svg viewBox="0 0 20 20" fill="none" class="icon-16" aria-hidden="true">
-              <circle cx="10" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/>
-              <path d="M10 7.5V11L12.5 12.5M8 2.5H12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              <circle cx="10" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7" />
+              <path d="M10 7.5V11L12.5 12.5M8 2.5H12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
             </svg>
             <span id="examTimerText">10:00</span>
           </div>
 
           <button type="button" id="examPauseBtn" class="pause-pill" aria-pressed="false" title="Pause Exam">
             <svg class="icon-pause icon-16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <rect x="5.5" y="4.5" width="3" height="11" rx="1" fill="currentColor"/>
-              <rect x="11.5" y="4.5" width="3" height="11" rx="1" fill="currentColor"/>
+              <rect x="5.5" y="4.5" width="3" height="11" rx="1" fill="currentColor" />
+              <rect x="11.5" y="4.5" width="3" height="11" rx="1" fill="currentColor" />
             </svg>
             <svg class="icon-play icon-16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="M6.5 4.8L15.2 10L6.5 15.2V4.8Z" fill="currentColor"/>
+              <path d="M6.5 4.8L15.2 10L6.5 15.2V4.8Z" fill="currentColor" />
             </svg>
             <span id="examPauseText">Pause</span>
           </button>
 
-          <button type="button" id="mobilePaletteToggle" class="btn btn-ghost btn-sm mobile-only" aria-label="Open Question Palette">
+          <button type="button" id="mobilePaletteToggle" class="btn btn-ghost btn-sm mobile-only"
+            aria-label="Open Question Palette">
             Palette
           </button>
 
@@ -259,7 +275,8 @@
           <div class="surface-card pause-overlay-card" role="status" aria-live="polite">
             <span class="badge badge-amber">Exam Paused</span>
             <h3>Timer &amp; Questions Paused</h3>
-            <p class="muted-text">The countdown is frozen and the question area is hidden. Click Resume whenever you are ready to continue.</p>
+            <p class="muted-text">The countdown is frozen and the question area is hidden. Click Resume whenever you are
+              ready to continue.</p>
             <button type="button" id="resumeFromOverlayBtn" class="btn btn-primary">
               Resume Exam
             </button>
@@ -270,11 +287,14 @@
           <div class="question-topbar">
             <div class="q-meta-left">
               <span id="examQCounter" class="q-counter mono-num">Question 1 of 10</span>
-              <span id="examQMarks" class="marks-pill mono-num">+2 / -0.5</span>
+              <span id="examQMarks" class="marks-pill mono-num">/span>
             </div>
-            <button type="button" id="examBookmarkBtn" class="bookmark-btn" aria-pressed="false" title="Bookmark Question">
+            <button type="button" id="examBookmarkBtn" class="bookmark-btn" aria-pressed="false"
+              title="Bookmark Question">
               <svg viewBox="0 0 20 20" fill="none" class="icon-18" aria-hidden="true">
-                <path d="M5.5 3.5H14.5C15.05 3.5 15.5 3.95 15.5 4.5V16.8L10 13.4L4.5 16.8V4.5C4.5 3.95 4.95 3.5 5.5 3.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                <path
+                  d="M5.5 3.5H14.5C15.05 3.5 15.5 3.95 15.5 4.5V16.8L10 13.4L4.5 16.8V4.5C4.5 3.95 4.95 3.5 5.5 3.5Z"
+                  stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
               </svg>
               <span>Bookmark</span>
             </button>
@@ -310,7 +330,8 @@
         <aside id="questionPaletteDrawer" class="palette-pane" aria-label="Question Palette">
           <div class="palette-header">
             <h3>Question Palette</h3>
-            <button type="button" id="closePaletteBtn" class="btn btn-ghost btn-sm mobile-only" aria-label="Close Palette">&times;</button>
+            <button type="button" id="closePaletteBtn" class="btn btn-ghost btn-sm mobile-only"
+              aria-label="Close Palette">&times;</button>
           </div>
 
           <div id="paletteSummary" class="palette-summary"></div>
@@ -323,7 +344,8 @@
             <div class="legend-item"><span class="pal-swatch pal-answered"></span><span>Answered</span></div>
             <div class="legend-item"><span class="pal-swatch pal-not-answered"></span><span>Not Answered</span></div>
             <div class="legend-item"><span class="pal-swatch pal-marked"></span><span>Marked</span></div>
-            <div class="legend-item"><span class="pal-swatch pal-answered-marked"></span><span>Ans &amp; Marked</span></div>
+            <div class="legend-item"><span class="pal-swatch pal-answered-marked"></span><span>Ans &amp; Marked</span>
+            </div>
             <div class="legend-item"><span class="pal-swatch pal-not-visited"></span><span>Not Visited</span></div>
           </div>
 
@@ -484,4 +506,5 @@
 
   <script type="module" src="./js/app.js"></script>
 </body>
+
 </html>
