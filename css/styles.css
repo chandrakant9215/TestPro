@@ -1215,13 +1215,77 @@ button, input {
   border-color: var(--rose-border);
   animation: timerPulse 1s infinite ease-in-out;
 }
+.timer-pill.is-paused {
+  background: var(--amber-soft);
+  color: var(--amber-text);
+  border-color: var(--amber-border);
+  animation: none;
+}
+
+.pause-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 150ms var(--ease-snappy);
+}
+.pause-pill:hover { border-color: var(--primary); background: var(--soft-tint); color: var(--primary); }
+.pause-pill:active { transform: scale(0.96); }
+.pause-pill .icon-play { display: none; }
+.pause-pill.is-paused {
+  background: var(--amber-soft);
+  border-color: var(--amber-border);
+  color: var(--amber-text);
+}
+.pause-pill.is-paused .icon-pause { display: none; }
+.pause-pill.is-paused .icon-play { display: inline-block; }
 
 @keyframes timerPulse {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.03); }
 }
 
-.exam-workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 320px; }
+.exam-workspace { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 320px; }
+.exam-workspace.is-paused .question-pane,
+.exam-workspace.is-paused .palette-pane {
+  filter: blur(10px);
+  opacity: 0.42;
+  pointer-events: none;
+  user-select: none;
+}
+
+.exam-pause-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: var(--backdrop);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fadeIn 180ms ease;
+}
+.pause-overlay-card {
+  width: 100%;
+  max-width: 390px;
+  padding: 26px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  box-shadow: var(--shadow-md);
+}
+.pause-overlay-card h3 { margin: 2px 0 0; font-size: 1.2rem; font-weight: 800; }
 .question-pane { display: flex; flex-direction: column; min-height: 0; background: var(--bg); }
 
 .question-topbar {
@@ -1724,6 +1788,8 @@ button, input {
   .nav-pill { padding: 0 9px; font-size: 0.76rem; }
   .google-btn { padding: 0 11px; font-size: 0.78rem; }
   #authSlot > .btn-outline { display: none; }
+  .timer-pill, .pause-pill, .lang-pill { height: 34px; padding: 0 9px; font-size: 0.76rem; }
+  #examSubmitBtn { min-height: 34px; padding: 0 10px; font-size: 0.78rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

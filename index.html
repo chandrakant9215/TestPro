@@ -233,6 +233,17 @@
             <span id="examTimerText">10:00</span>
           </div>
 
+          <button type="button" id="examPauseBtn" class="pause-pill" aria-pressed="false" title="Pause Exam">
+            <svg class="icon-pause icon-16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="5.5" y="4.5" width="3" height="11" rx="1" fill="currentColor"/>
+              <rect x="11.5" y="4.5" width="3" height="11" rx="1" fill="currentColor"/>
+            </svg>
+            <svg class="icon-play icon-16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M6.5 4.8L15.2 10L6.5 15.2V4.8Z" fill="currentColor"/>
+            </svg>
+            <span id="examPauseText">Pause</span>
+          </button>
+
           <button type="button" id="mobilePaletteToggle" class="btn btn-ghost btn-sm mobile-only" aria-label="Open Question Palette">
             Palette
           </button>
@@ -243,7 +254,17 @@
         </div>
       </header>
 
-      <div class="exam-workspace">
+      <div id="examWorkspace" class="exam-workspace">
+        <div id="examPauseOverlay" class="exam-pause-overlay" hidden>
+          <div class="surface-card pause-overlay-card" role="status" aria-live="polite">
+            <span class="badge badge-amber">Exam Paused</span>
+            <h3>Timer &amp; Questions Paused</h3>
+            <p class="muted-text">The countdown is frozen and the question area is hidden. Click Resume whenever you are ready to continue.</p>
+            <button type="button" id="resumeFromOverlayBtn" class="btn btn-primary">
+              Resume Exam
+            </button>
+          </div>
+        </div>
         <!-- Question Canvas -->
         <div class="question-pane">
           <div class="question-topbar">

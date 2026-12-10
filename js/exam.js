@@ -221,6 +221,11 @@ export class ExamEngine {
       examLangToggle: document.getElementById("examLangToggle"),
       examTimerBox: document.getElementById("examTimerBox"),
       examTimerText: document.getElementById("examTimerText"),
+      examPauseBtn: document.getElementById("examPauseBtn"),
+      examPauseText: document.getElementById("examPauseText"),
+      examWorkspace: document.getElementById("examWorkspace"),
+      examPauseOverlay: document.getElementById("examPauseOverlay"),
+      resumeFromOverlayBtn: document.getElementById("resumeFromOverlayBtn"),
       mobilePaletteToggle: document.getElementById("mobilePaletteToggle"),
       examSubmitBtn: document.getElementById("examSubmitBtn"),
       examQCounter: document.getElementById("examQCounter"),
@@ -293,14 +298,17 @@ export class ExamEngine {
     });
 
     // Exam controls
+    this.dom.examPauseBtn.addEventListener("click", () => this._togglePause());
+    this.dom.resumeFromOverlayBtn.addEventListener("click", () => this._togglePause(false));
+
     this.dom.examLangToggle.addEventListener("click", () => {
-      if (!this.session || !CONFIG.features.enableBilingual) return;
+      if (!this.session || this.session.isPaused || !CONFIG.features.enableBilingual) return;
       this.session.lang = this.session.lang === "en" ? "hi" : "en";
       this._renderExamQuestion(false);
     });
 
     this.dom.examBookmarkBtn.addEventListener("click", async () => {
-      if (!this.session) return;
+      if (!this.session || this.session.isPaused) return;
       const q = this.session.test.questions[this.session.currentIndex];
       const added = await authService.toggleBookmark(this.session.test.id, q.id);
       this._syncBookmarkButton(this.session.test.id, q.id);
@@ -406,6 +414,7 @@ export class ExamEngine {
       currentIndex: 0,
       totalSeconds,
       remainingSeconds: totalSeconds,
+      isPaused: false,
       lastTickAt: Date.now(),
       states: test.questions.map((_, idx) => ({
         selectedIndex: null,
@@ -420,6 +429,7 @@ export class ExamEngine {
     this.dom.examLangToggle.hidden = !CONFIG.features.enableBilingual;
     this.dom.examBookmarkBtn.hidden = !CONFIG.features.enableBookmarks;
 
+    this._setPausedState(false);
     this._updateTimerDisplay();
     this._renderExamQuestion(true);
     this._renderPalette();
@@ -435,8 +445,36 @@ export class ExamEngine {
     }
   }
 
-  _tickTimer() {
+  _togglePause(forceState) {
     if (!this.session) return;
+    const nextPaused = typeof forceState === "boolean" ? forceState : !this.session.isPaused;
+    if (nextPaused === this.session.isPaused) return;
+
+    if (nextPaused) {
+      this._recordElapsedForCurrent();
+      this.session.isPaused = true;
+      this._togglePaletteDrawer(false);
+    } else {
+      this.session.isPaused = false;
+      this.session.lastTickAt = Date.now();
+    }
+
+    this._setPausedState(nextPaused);
+  }
+
+  _setPausedState(paused) {
+    this.dom.examPauseBtn.classList.toggle("is-paused", paused);
+    this.dom.examPauseBtn.setAttribute("aria-pressed", String(paused));
+    this.dom.examPauseBtn.title = paused ? "Resume Exam" : "Pause Exam";
+    this.dom.examPauseText.textContent = paused ? "Resume" : "Pause";
+    this.dom.examTimerBox.classList.toggle("is-paused", paused);
+    this.dom.examWorkspace.classList.toggle("is-paused", paused);
+    this.dom.examPauseOverlay.hidden = !paused;
+    this.dom.mobilePaletteToggle.disabled = paused;
+  }
+
+  _tickTimer() {
+    if (!this.session || this.session.isPaused) return;
     this.session.remainingSeconds -= 1;
     this._updateTimerDisplay();
 
@@ -454,7 +492,7 @@ export class ExamEngine {
   }
 
   _recordElapsedForCurrent() {
-    if (!this.session) return;
+    if (!this.session || this.session.isPaused) return;
     const now = Date.now();
     const elapsed = Math.max(0, Math.round((now - this.session.lastTickAt) / 1000));
     this.session.states[this.session.currentIndex].timeSpentSeconds += elapsed;
@@ -517,6 +555,7 @@ export class ExamEngine {
       optLabel.setAttribute("lang", activeLang);
       optLabel.textContent = optText;
       btn.addEventListener("click", () => {
+        if (this.session?.isPaused) return;
         qState.selectedIndex = idx;
         playFeedbackTone(620, 35);
         this._updateOptionsSelectionUI();
@@ -580,7 +619,7 @@ export class ExamEngine {
   }
 
   _jumpToQuestion(index) {
-    if (!this.session) return;
+    if (!this.session || this.session.isPaused) return;
     if (index < 0 || index >= this.session.test.questions.length) return;
     this._recordElapsedForCurrent();
     this.session.currentIndex = index;
@@ -590,12 +629,12 @@ export class ExamEngine {
   }
 
   _goToRelative(delta) {
-    if (!this.session) return;
+    if (!this.session || this.session.isPaused) return;
     this._jumpToQuestion(this.session.currentIndex + delta);
   }
 
   _clearCurrentResponse() {
-    if (!this.session) return;
+    if (!this.session || this.session.isPaused) return;
     const st = this.session.states[this.session.currentIndex];
     st.selectedIndex = null;
     st.marked = false;
@@ -604,7 +643,7 @@ export class ExamEngine {
   }
 
   _saveAndNext() {
-    if (!this.session) return;
+    if (!this.session || this.session.isPaused) return;
     const st = this.session.states[this.session.currentIndex];
     st.marked = false;
     playFeedbackTone(720, 40);
@@ -617,7 +656,7 @@ export class ExamEngine {
   }
 
   _markForReviewAndNext() {
-    if (!this.session) return;
+    if (!this.session || this.session.isPaused) return;
     const st = this.session.states[this.session.currentIndex];
     st.marked = true;
     playFeedbackTone(480, 40);
@@ -649,6 +688,7 @@ export class ExamEngine {
     if (!this.session) return;
     this._stopTimer();
     this._recordElapsedForCurrent();
+    this._setPausedState(false);
     this.dom.submitModal.hidden = true;
     this._togglePaletteDrawer(false);
 
