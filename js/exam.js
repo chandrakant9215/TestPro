@@ -7,6 +7,7 @@
 
 import { CONFIG } from "./config.js";
 import { authService } from "./auth.js";
+import { isAppOnline, requireOnlineForTest } from "./online-only.js";
 
 const OPTION_LETTERS = ["A", "B", "C", "D"];
 const RING_CIRCUMFERENCE = 2 * Math.PI * 50; // r=50 -> 314.159
@@ -194,6 +195,7 @@ export class ExamEngine {
 
     this.session = null;
     this.timerInterval = null;
+    this.pendingAutoSubmit = false;
     this.activeAnalyticsAttempt = null;
     this.activeAnalyticsTest = null;
     this.solutionFilter = "all";
@@ -290,11 +292,14 @@ export class ExamEngine {
     });
 
     this.dom.instrReadyCheck.addEventListener("change", () => {
-      this.dom.startExamBtn.disabled = !this.dom.instrReadyCheck.checked;
+      this.dom.startExamBtn.disabled = !this.dom.instrReadyCheck.checked || !isAppOnline();
     });
 
-    this.dom.startExamBtn.addEventListener("click", () => {
-      if (this.pendingTest) this.startExam(this.pendingTest, this.selectedLang);
+    this.dom.startExamBtn.addEventListener("click", async () => {
+      if (!this.pendingTest) return;
+      const ok = await requireOnlineForTest("start the exam", { onNotify: this.onNotify });
+      if (!ok) return;
+      this.startExam(this.pendingTest, this.selectedLang);
     });
 
     // Exam controls
@@ -335,15 +340,20 @@ export class ExamEngine {
     this.dom.cancelSubmitBtn.addEventListener("click", () => {
       this.dom.submitModal.hidden = true;
     });
-    this.dom.confirmSubmitBtn.addEventListener("click", () => {
+    this.dom.confirmSubmitBtn.addEventListener("click", async () => {
+      const ok = await requireOnlineForTest("submit your test", { onNotify: this.onNotify });
+      if (!ok) return;
       this.dom.submitModal.hidden = true;
       this.finishExam(false);
     });
 
     // Analytics actions
     this.dom.analyticsBackBtn.addEventListener("click", () => this.onNavigateView("dashboard"));
-    this.dom.reattemptBtn.addEventListener("click", () => {
-      if (this.activeAnalyticsTest) this.openInstructions(this.activeAnalyticsTest);
+    this.dom.reattemptBtn.addEventListener("click", async () => {
+      if (!this.activeAnalyticsTest) return;
+      const ok = await requireOnlineForTest("re-attempt this test", { onNotify: this.onNotify });
+      if (!ok) return;
+      this.openInstructions(this.activeAnalyticsTest);
     });
     this.dom.analyticsLangToggle.addEventListener("click", () => {
       if (!CONFIG.features.enableBilingual) return;
@@ -370,14 +380,14 @@ export class ExamEngine {
     this.dom.instrTitle.textContent = test.title;
     this.dom.instrSpecs.innerHTML = `
       <div class="instr-spec-box"><span>Questions</span><strong>${test.questions.length}</strong></div>
-      <div class="instr-spec-box"><span>Total Marks</span><strong>${formatMarks(totalMarks)}</strong></div>
       <div class="instr-spec-box"><span>Duration</span><strong>${rules.durationMinutes} min</strong></div>
-      <div class="instr-spec-box"><span>Marking</span><strong>+${formatMarks(rules.positiveMarks)} / -${formatMarks(rules.negativeMarks)}</strong></div>
+      <div class="instr-spec-box"><span>Languages</span><strong>EN / HI</strong></div>
+      <div class="instr-spec-box"><span>Mode</span><strong>CBT Mock</strong></div>
     `;
 
     this.dom.instrRulesList.innerHTML = `
-      <li>Each correct answer awards <strong>+${formatMarks(rules.positiveMarks)} marks</strong>, and each wrong attempt deducts <strong>-${formatMarks(rules.negativeMarks)} marks</strong>.</li>
-      <li>Unattempted questions carry <strong>0 marks</strong> with no negative penalty.</li>
+      <li>Select one option per question and click <strong>Save &amp; Next</strong> to record your response.</li>
+      <li>You can switch between <strong>English</strong> and <strong>Hindi</strong> anytime or pause/resume the exam from the header.</li>
       <li>The countdown timer runs continuously and automatically submits your test when it reaches <strong>00:00</strong>.</li>
       <li>Use <strong>Mark for Review &amp; Next</strong> to flag questions you want to revisit before final submission.</li>
     `;
@@ -385,7 +395,7 @@ export class ExamEngine {
     this.dom.instrLangBlock.hidden = !CONFIG.features.enableBilingual;
     this._syncInstructionLangButtons();
     this.dom.instrReadyCheck.checked = true;
-    this.dom.startExamBtn.disabled = false;
+    this.dom.startExamBtn.disabled = !isAppOnline();
 
     this.onNavigateView("instructions");
     window.requestAnimationFrame(() => this._syncInstructionLangButtons());
@@ -527,7 +537,8 @@ export class ExamEngine {
     const qState = states[currentIndex];
 
     this.dom.examQCounter.textContent = `Question ${currentIndex + 1} of ${test.questions.length}`;
-    this.dom.examQMarks.textContent = `+${formatMarks(rules.positiveMarks)} / -${formatMarks(rules.negativeMarks)}`;
+    this.dom.examQMarks.hidden = true;
+    this.dom.examQMarks.textContent = "";
 
     this.dom.examLangToggle.querySelectorAll("[data-lang-chip]").forEach((el) => {
       el.classList.toggle("active", el.dataset.langChip === lang);
@@ -688,6 +699,16 @@ export class ExamEngine {
     if (!this.session) return;
     this._stopTimer();
     this._recordElapsedForCurrent();
+
+    const ok = await requireOnlineForTest("submit your test", { onNotify: this.onNotify });
+    if (!ok) {
+      if (autoSubmitted) {
+        this.pendingAutoSubmit = true;
+      }
+      return;
+    }
+
+    this.pendingAutoSubmit = false;
     this._setPausedState(false);
     this.dom.submitModal.hidden = true;
     this._togglePaletteDrawer(false);

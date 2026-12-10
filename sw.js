@@ -1,4 +1,4 @@
-const CACHE_NAME = "testpro-pwa-v2";
+const CACHE_NAME = "testpro-pwa-v5";
 const APP_SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -6,13 +6,32 @@ const APP_SHELL_ASSETS = [
   "./css/styles.css",
   "./js/config.js",
   "./js/auth.js",
+  "./js/profile-auth.js",
+  "./js/landing-gate.js",
+  "./js/online-only.js",
   "./js/exam.js",
   "./js/app.js",
-  "./data/tests.json",
   "./icons/icon.svg",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
 ];
+
+function isTestsRequest(url) {
+  return url.pathname.endsWith("/data/tests.json");
+}
+
+function isAuthOrFirebaseRequest(url) {
+  if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
+    return false;
+  }
+  return (
+    url.hostname.includes("firebase") ||
+    url.hostname.includes("googleapis.com") ||
+    url.hostname.includes("gstatic.com") ||
+    url.hostname.includes("accounts.google.com") ||
+    url.hostname.includes("googleusercontent.com")
+  );
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -40,18 +59,35 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
 
-  if (
-    url.origin !== self.location.origin &&
-    !url.hostname.includes("fonts.googleapis.com") &&
-    !url.hostname.includes("fonts.gstatic.com")
-  ) {
+  // Never serve data/tests.json or Firebase/Google Auth from offline cache
+  if (isTestsRequest(url) || isAuthOrFirebaseRequest(url)) {
+    event.respondWith(
+      fetch(request, { cache: "no-store" }).catch(() =>
+        new Response(
+          JSON.stringify({
+            error: "Service Unavailable: Internet connection required."
+          }),
+          {
+            status: 503,
+            statusText: "Service Unavailable",
+            headers: { "Content-Type": "application/json" }
+          }
+        )
+      )
+    );
     return;
   }
 
   if (
-    url.pathname.endsWith("/js/config.js") ||
-    url.pathname.endsWith("/data/tests.json")
+    url.origin !== self.location.origin &&
+    url.hostname !== "fonts.googleapis.com" &&
+    url.hostname !== "fonts.gstatic.com"
   ) {
+    return;
+  }
+
+  // Network-first for config.js so central settings reflect immediately when online
+  if (url.pathname.endsWith("/js/config.js")) {
     event.respondWith(
       fetch(request)
         .then((response) => {
@@ -62,15 +98,13 @@ self.addEventListener("fetch", (event) => {
           return response;
         })
         .catch(() =>
-          caches.match(request).then((cached) => cached || new Response("{}", {
-            status: 503,
-            headers: { "Content-Type": "application/json" }
-          }))
+          caches.match(request).then((cached) => cached || new Response("", { status: 503 }))
         )
     );
     return;
   }
 
+  // Stale-while-revalidate for app shell & Google Fonts
   event.respondWith(
     caches.match(request).then((cached) => {
       const networkFetch = fetch(request)

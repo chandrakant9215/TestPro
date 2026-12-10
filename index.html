@@ -73,10 +73,42 @@
             <span>Install App</span>
           </button>
 
-          <div id="authSlot" class="auth-slot"></div>
+          <div id="authSlot" class="auth-slot">
+            <button type="button" id="guestAnalyticsBtn" class="btn btn-outline btn-sm">My Analytics</button>
+            <div id="authUserContainer" class="auth-user-container"></div>
+            <div id="navbarProfileChip" class="corner-profile-chip" hidden>
+              <span id="chipAvatar" class="chip-avatar"></span>
+              <div class="chip-info">
+                <strong id="chipName" class="chip-name"></strong>
+                <span id="chipMeta" class="chip-meta"></span>
+              </div>
+              <button type="button" id="editProfileChipBtn" class="chip-edit-btn" title="Edit Profile">Edit</button>
+            </div>
+            <button type="button" id="googleLoginBtn" class="google-btn">
+              <svg viewBox="0 0 24 24" class="icon-16" aria-hidden="true">
+                <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.3 14.7 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/>
+              </svg>
+              <span>Continue with Google</span>
+            </button>
+            <button type="button" id="logoutBtn" class="btn btn-outline btn-sm" hidden>Logout</button>
+          </div>
         </div>
       </div>
     </header>
+
+    <!-- Strict Online-Only Enforcement Banner -->
+    <div id="offlineBlockBanner" class="offline-block-banner" role="alert" aria-live="assertive" hidden>
+      <div class="container offline-banner-inner">
+        <div class="offline-banner-copy">
+          <span class="offline-dot" aria-hidden="true"></span>
+          <div>
+            <strong>You are offline.</strong>
+            <span>Active internet connection is required to start, take, or submit mock tests.</span>
+          </div>
+        </div>
+        <button type="button" id="retryOnlineBtn" class="btn btn-outline btn-sm">Retry Connection</button>
+      </div>
+    </div>
 
     <!-- View 1: Dashboard & Test Series Hub -->
     <main id="viewDashboard" class="view view-active">
@@ -90,7 +122,7 @@
             <h1 class="hero-title">Practice smarter with <span class="hero-title-accent">real-exam simulation &amp;
                 bilingual insights.</span></h1>
             <p class="hero-desc">
-              Instant English / Hindi switching, negative-marking accuracy tracking, question palette navigation, and
+              Instant English / Hindi switching, real-time accuracy tracking, question palette navigation, and
               seamless local or Google Cloud sync.
             </p>
           </div>
@@ -115,7 +147,39 @@
         </div>
       </section>
 
-      <section class="container catalog-section">
+      <!-- Interactive Auth Gate & TestPro Showcase (shown before sign-in / profile completion) -->
+      <section id="landingShowcaseSection" class="container landing-gate-section">
+        <div class="surface-card landing-gate-card">
+          <div class="landing-gate-top">
+            <div class="landing-gate-intro">
+              <span class="badge badge-violet">Get Started</span>
+              <h2 class="landing-gate-title">Sign in with Google &amp; Complete Your Profile to Unlock Mock Tests</h2>
+              <p class="muted-text">
+                Select your target exam (SSC or Railway), track your live Rank &amp; Percentile, and sync your mock test progress across devices.
+              </p>
+            </div>
+            <button type="button" id="heroGoogleLoginBtn" class="btn btn-primary btn-lg landing-cta-btn">
+              <svg viewBox="0 0 24 24" class="icon-18" aria-hidden="true">
+                <path fill="#FFFFFF" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.3 14.7 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/>
+              </svg>
+              <span>Continue with Google to Start</span>
+            </button>
+          </div>
+
+          <div id="landingFeatureTabs" class="landing-tabs" role="tablist" aria-label="TestPro Features">
+            <span class="landing-tab-indicator" aria-hidden="true"></span>
+            <button type="button" class="landing-tab active" data-showcase-tab="cbt" role="tab" aria-selected="true">CBT Experience</button>
+            <button type="button" class="landing-tab" data-showcase-tab="bilingual" role="tab" aria-selected="false">Bilingual EN / HI</button>
+            <button type="button" class="landing-tab" data-showcase-tab="offline" role="tab" aria-selected="false">Offline PWA</button>
+            <button type="button" class="landing-tab" data-showcase-tab="timer" role="tab" aria-selected="false">Pause / Resume Timer</button>
+            <button type="button" class="landing-tab" data-showcase-tab="leaderboard" role="tab" aria-selected="false">Leaderboard &amp; Sync</button>
+          </div>
+
+          <div id="landingFeaturePanel" class="landing-feature-panel"></div>
+        </div>
+      </section>
+
+      <section id="testsCatalogSection" class="container catalog-section" hidden>
         <div class="catalog-toolbar">
           <div id="categoryTabs" class="category-tabs section-switcher" role="tablist" aria-label="Exam Sections"></div>
           <div class="catalog-meta">
@@ -201,9 +265,9 @@
           <div class="instructions-footer">
             <label class="consent-check">
               <input type="checkbox" id="instrReadyCheck" checked />
-              <span>I have read the instructions and marking scheme.</span>
+              <span>I have read the instructions carefully.</span>
             </label>
-            <button type="button" id="startExamBtn" class="btn btn-primary btn-lg">
+            <button type="button" id="startExamBtn" class="btn btn-primary btn-lg" data-requires-online="true">
               I am ready to begin
             </button>
           </div>
@@ -264,7 +328,7 @@
             Palette
           </button>
 
-          <button type="button" id="examSubmitBtn" class="btn btn-primary btn-sm">
+          <button type="button" id="examSubmitBtn" class="btn btn-primary btn-sm" data-requires-online="true">
             Submit Test
           </button>
         </div>
@@ -287,7 +351,7 @@
           <div class="question-topbar">
             <div class="q-meta-left">
               <span id="examQCounter" class="q-counter mono-num">Question 1 of 10</span>
-              <span id="examQMarks" class="marks-pill mono-num">/span>
+              <span id="examQMarks" class="marks-pill mono-num" hidden></span>
             </div>
             <button type="button" id="examBookmarkBtn" class="bookmark-btn" aria-pressed="false"
               title="Bookmark Question">
@@ -350,7 +414,7 @@
           </div>
 
           <div class="palette-footer mobile-only">
-            <button type="button" id="drawerSubmitBtn" class="btn btn-primary btn-block">Submit Test</button>
+            <button type="button" id="drawerSubmitBtn" class="btn btn-primary btn-block" data-requires-online="true">Submit Test</button>
           </div>
         </aside>
       </div>
@@ -371,7 +435,7 @@
               <span class="sep">/</span>
               <span data-analytics-lang="hi">HI</span>
             </button>
-            <button type="button" id="reattemptBtn" class="btn btn-primary">Re-attempt Test</button>
+            <button type="button" id="reattemptBtn" class="btn btn-primary" data-requires-online="true">Re-attempt Test</button>
           </div>
         </div>
 
@@ -478,6 +542,15 @@
     </section>
   </div>
 
+  <!-- Fixed Top-Right Candidate Badge during Active Exam -->
+  <div id="examCandidateBadge" class="exam-candidate-badge glass-surface" hidden aria-live="polite">
+    <span id="examBadgeAvatar" class="chip-avatar"></span>
+    <div class="chip-info">
+      <strong id="examBadgeName" class="chip-name"></strong>
+      <span id="examBadgeMeta" class="chip-meta"></span>
+    </div>
+  </div>
+
   <!-- Submit Confirmation Modal -->
   <div id="submitModal" class="modal-overlay" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="submitModalTitle">
@@ -486,7 +559,7 @@
       <div id="submitSummaryGrid" class="submit-summary-grid"></div>
       <div class="modal-actions">
         <button type="button" id="cancelSubmitBtn" class="btn btn-outline">Resume Test</button>
-        <button type="button" id="confirmSubmitBtn" class="btn btn-primary">Confirm &amp; Submit</button>
+        <button type="button" id="confirmSubmitBtn" class="btn btn-primary" data-requires-online="true">Confirm &amp; Submit</button>
       </div>
     </div>
   </div>
@@ -503,7 +576,94 @@
   </div>
 
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+  <div id="profileSetupModal" class="profile-modal hidden" role="dialog" aria-modal="true"
+    aria-labelledby="profileModalTitle">
+    <div class="profile-modal-card">
+      <div id="profileModalUserHeader" class="profile-modal-user-header" hidden>
+        <span id="profileModalAvatar" class="chip-avatar"></span>
+        <div class="profile-modal-user-meta">
+          <strong id="profileModalGoogleName"></strong>
+          <span id="profileModalGoogleEmail" class="muted-text"></span>
+        </div>
+      </div>
+      <h2 id="profileModalTitle">Complete Your Profile</h2>
+      <p class="profile-subtext">Apni basic details fill karein taaki aapka dashboard aur test experience set ho sake.
+      </p>
 
+      <form id="profileSetupForm">
+        <div class="form-group">
+          <label for="profileName">Full Name</label>
+          <input type="text" id="profileName" name="fullName" required placeholder="Apna poora naam likhein" />
+        </div>
+
+        <div class="form-group">
+          <label for="profileDob">Date of Birth (DOB)</label>
+          <input type="date" id="profileDob" name="dob" required />
+        </div>
+
+        <div class="form-group">
+          <label for="profileCountry">Country</label>
+          <select id="profileCountry" name="country" required>
+            <option value="India" selected>India</option>
+            <option value="Nepal">Nepal</option>
+            <option value="Bhutan">Bhutan</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="profileState">State / UT</label>
+          <select id="profileState" name="state" required>
+            <option value="">-- State chunein --</option>
+            <option value="Andhra Pradesh">Andhra Pradesh</option>
+            <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+            <option value="Assam">Assam</option>
+            <option value="Bihar">Bihar</option>
+            <option value="Chhattisgarh">Chhattisgarh</option>
+            <option value="Goa">Goa</option>
+            <option value="Gujarat">Gujarat</option>
+            <option value="Haryana">Haryana</option>
+            <option value="Himachal Pradesh">Himachal Pradesh</option>
+            <option value="Jharkhand">Jharkhand</option>
+            <option value="Karnataka">Karnataka</option>
+            <option value="Kerala">Kerala</option>
+            <option value="Madhya Pradesh">Madhya Pradesh</option>
+            <option value="Maharashtra">Maharashtra</option>
+            <option value="Manipur">Manipur</option>
+            <option value="Meghalaya">Meghalaya</option>
+            <option value="Mizoram">Mizoram</option>
+            <option value="Nagaland">Nagaland</option>
+            <option value="Odisha">Odisha</option>
+            <option value="Punjab">Punjab</option>
+            <option value="Rajasthan">Rajasthan</option>
+            <option value="Sikkim">Sikkim</option>
+            <option value="Tamil Nadu">Tamil Nadu</option>
+            <option value="Telangana">Telangana</option>
+            <option value="Tripura">Tripura</option>
+            <option value="Uttar Pradesh">Uttar Pradesh</option>
+            <option value="Uttarakhand">Uttarakhand</option>
+            <option value="West Bengal">West Bengal</option>
+            <option value="Delhi">Delhi (NCT)</option>
+            <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+            <option value="Ladakh">Ladakh</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="profileTargetExam">Kis Exam Ki Taiyari Kar Rahe Hain?</label>
+          <select id="profileTargetExam" name="targetExam" required>
+            <option value="">-- Exam chunein --</option>
+            <option value="ssc">SSC</option>
+            <option value="railway">Railway</option>
+          </select>
+        </div>
+
+        <div class="profile-actions">
+          <button type="submit" id="saveProfileBtn" class="btn-primary">Save Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
   <script type="module" src="./js/app.js"></script>
 </body>
 
